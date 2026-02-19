@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>arise – Healthcare Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+  <div id="app">
+    <!-- ===== HEADER ===== -->
+    <header class="header">
+      <div class="header-left">
+        <div class="logo">
+          <span class="logo-icon">✦</span>
+          <span class="logo-text">arise</span>
+          <span class="logo-divider"></span>
+          <span class="logo-tagline">Healthcare</span>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#dashboard" class="nav-link active" data-page="dashboard">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+          Dashboard
+        </a>
+        <a href="#members" class="nav-link" data-page="members">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 00-3-3.87" />
+            <path d="M16 3.13a4 4 0 010 7.75" />
+          </svg>
+          Members
+        </a>
+        <a href="#appointments" class="nav-link" data-page="appointments">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+          Appointments
+        </a>
+      </nav>
+      <div class="header-right">
+        <button class="header-refresh-btn" onclick="location.reload()" title="Refresh">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23 4 23 10 17 10" />
+            <path d="M20.49 15a9 9 0 11-2.12-9.36L23 10" />
+          </svg>
+          Refresh
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- ===== DASHBOARD PAGE ===== -->
+      <section id="dashboard-page" class="page active">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Dashboard Overview</h1>
+            <p class="page-subtitle">Last updated: <span id="last-updated-time"></span></p>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-icon-users">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 00-3-3.87" />
+                <path d="M16 3.13a4 4 0 010 7.75" />
+              </svg>
+            </div>
+            <div class="kpi-content">
+              <span class="kpi-label">TOTAL MEMBERS</span>
+              <span class="kpi-value" id="stat-users">—</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-icon-appointments">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+            </div>
+            <div class="kpi-content">
+              <span class="kpi-label">TOTAL APPOINTMENTS</span>
+              <span class="kpi-value" id="stat-appointments">—</span>
+            </div>
+          </div>
+          <div class="kpi-card kpi-positive">
+            <div class="kpi-icon kpi-icon-booked">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+            </div>
+            <div class="kpi-content">
+              <span class="kpi-label">BOOKED</span>
+              <span class="kpi-value" id="stat-booked">—</span>
+            </div>
+          </div>
+          <div class="kpi-card kpi-negative">
+            <div class="kpi-icon kpi-icon-cancelled">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="15" y1="9" x2="9" y2="15" />
+                <line x1="9" y1="9" x2="15" y2="15" />
+              </svg>
+            </div>
+            <div class="kpi-content">
+              <span class="kpi-label">CANCELLED</span>
+              <span class="kpi-value" id="stat-cancelled">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Appointment Status Breakdown</h2>
+          <div class="status-pills" id="status-pills"></div>
+        </div>
+      </section>
+
+      <!-- ===== MEMBERS PAGE ===== -->
+      <section id="members-page" class="page">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Members Directory</h1>
+            <p class="page-subtitle">View and manage all registered members</p>
+          </div>
+        </div>
+
+        <div class="section-bar">
+          <span class="section-bar-title" id="members-count">Members (—)</span>
+        </div>
+
+        <div class="members-list" id="members-list"></div>
+      </section>
+
+      <!-- ===== MEMBER DETAIL PAGE ===== -->
+      <section id="member-detail-page" class="page">
+        <a href="#members" class="back-link" id="back-to-members">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+          Back to Members
+        </a>
+
+        <div class="member-profile card" id="member-profile"></div>
+
+        <div class="card">
+          <h2 class="card-title">Appointments (<span id="member-appointments-count">0</span>)</h2>
+          <div class="appointments-list" id="member-appointments-list"></div>
+        </div>
+      </section>
+
+      <!-- ===== APPOINTMENTS PAGE ===== -->
+      <section id="appointments-page" class="page">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Appointments</h1>
+            <p class="page-subtitle">View and manage all appointments</p>
+          </div>
+        </div>
+
+        <div class="section-bar">
+          <span class="section-bar-title">Showing <span id="appointments-count">0</span> appointments</span>
+          <div class="filter-tabs">
+            <button class="filter-tab active" data-status="all">All</button>
+            <button class="filter-tab" data-status="booked">Booked</button>
+            <button class="filter-tab" data-status="cancelled">Cancelled</button>
+          </div>
+        </div>
+
+        <div class="appointments-table-wrap card">
+          <div class="appointments-list" id="appointments-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="loading-overlay" id="loading" style="display: none;">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Assistant Chat Widget -->
+  <div id="assistant-chat" class="chat-widget">
+    <button id="chat-toggle" class="chat-toggle" aria-label="Open assistant">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" fill="#fff" />
+      </svg>
+      <span id="chat-unread" class="unread-badge" style="display:none"> </span>
+    </button>
+    <div id="chat-panel" class="chat-panel" hidden>
+      <div class="chat-panel-header">
+        <div class="chat-panel-header-left">
+          <div class="chat-avatar-sm">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="chat-panel-title">arise Support</div>
+            <div class="chat-panel-subtitle">Provide name &amp; DOB to fetch appointments</div>
+          </div>
+        </div>
+        <button class="chat-close-btn"
+          onclick="document.getElementById('chat-panel').hidden=true;document.getElementById('chat-panel').classList.remove('open')">✕</button>
+      </div>
+      <div class="chat-identity">
+        <input id="chat-name" class="chat-input" placeholder="Name" />
+        <input id="chat-dob" class="chat-input" placeholder="YYYY-MM-DD" />
+        <button id="chat-set-identity" class="btn btn-primary">Lookup</button>
+      </div>
+      <div id="chat-messages" class="chat-messages"></div>
+      <div class="chat-input-row">
+        <input id="chat-input" class="chat-input" placeholder="Ask about appointments..." />
+        <button id="chat-send" class="btn btn-primary">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    // Set last updated time
+    const now = new Date();
+    const h = now.getHours(), m = now.getMinutes();
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    const h12 = h % 12 || 12;
+    const el = document.getElementById('last-updated-time');
+    if (el) el.textContent = `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ampm}`;
+  </script>
+</body>
+
+</html>
