@@ -1,9 +1,14 @@
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from database import SessionLocal, engine
 import models, schemas
+import os
+from assistant import create_assistant
+from pydantic import BaseModel
 
 models.Base.metadata.create_all(bind=engine)
 
@@ -122,3 +127,114 @@ def cancel_appointment(appointment_id: int, db: Session = Depends(get_db)):
         "status": "success",
         "message": "Appointment cancelled successfully"
     }
+
+
+@app.get("/stats", response_model=schemas.DashboardStats)
+def get_dashboard_stats(db: Session = Depends(get_db)):
+    total_users = db.query(func.count(models.User.id)).scalar() or 0
+    total_appointments = db.query(func.count(models.Appointment.id)).scalar() or 0
+    booked = db.query(func.count(models.Appointment.id)).filter(
+        models.Appointment.status == "BOOKED"
+    ).scalar() or 0
+    cancelled = db.query(func.count(models.Appointment.id)).filter(
+        models.Appointment.status == "CANCELLED"
+    ).scalar() or 0
+    return schemas.DashboardStats(
+        total_users=total_users,
+        total_appointments=total_appointments,
+        booked=booked,
+        cancelled=cancelled,
+    )
+
+
+@app.get("/users", response_model=list[schemas.UserResponse])
+def list_users(db: Session = Depends(get_db)):
+    users = db.query(models.User).all()
+    return users
+
+
+@app.get("/users/{user_id}", response_model=schemas.UserWithAppointments)
+def get_user(user_id: int, db: Session = Depends(get_db)):
+    user = db.query(models.User).filter(models.User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    appointments = db.query(models.Appointment).filter(
+        models.Appointment.user_id == user_id
+    ).order_by(models.Appointment.appointment_date.desc()).all()
+    return schemas.UserWithAppointments(
+        id=user.id,
+        name=user.name,
+        dateofbirth=user.dateofbirth,
+        appointments=[schemas.AppointmentResponse.model_validate(a) for a in appointments],
+    )
+
+
+@app.get("/appointments", response_model=list[schemas.AppointmentWithUser])
+def list_appointments(status: str | None = None, db: Session = Depends(get_db)):
+    q = (
+        db.query(models.Appointment, models.User.name)
+        .join(models.User, models.Appointment.user_id == models.User.id)
+        .order_by(models.Appointment.appointment_date.desc())
+    )
+    if status and status.lower() != "all":
+        q = q.filter(models.Appointment.status == status.upper())
+    rows = q.all()
+    return [
+        schemas.AppointmentWithUser(
+            id=a.id,
+            user_id=a.user_id,
+            appointment_date=a.appointment_date,
+            appointment_time=a.appointment_time,
+            purpose=a.purpose,
+            status=a.status,
+            user_name=name or "",
+        )
+        for a, name in rows
+    ]
+
+
+# Assistant API Routes
+class ChatMessage(BaseModel):
+    message: str
+    api_key: str = None
+    conversation_history: list = None
+    user_identity: dict | None = None
+
+
+@app.post("/assistant/chat")
+def chat_with_assistant(chat: ChatMessage):
+    """
+    Chat endpoint for appointment assistant
+    Takes user message and optional API key
+    Returns assistant response with appointment data if found
+    """
+    try:
+        api_key = chat.api_key or os.getenv("OPENAI_API_KEY")
+        if not api_key:
+            raise HTTPException(
+                status_code=400,
+                detail="API key not provided and OPENAI_API_KEY env variable not set"
+            )
+        
+        assistant = create_assistant(api_key)
+        result = assistant.process_user_query(
+            chat.message,
+            chat.conversation_history or [],
+            chat.user_identity,
+        )
+        
+        return {
+            "success": True,
+            "response": result["response"],
+            "user_data": result.get("user_data"),
+            "conversation_history": result.get("conversation_history", [])
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# Serve frontend (must be last - API routes take precedence)
+FRONTEND_DIR = Path(__file__).parent / "frontend"
+if FRONTEND_DIR.exists():
+    app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")
+
